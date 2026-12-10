@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase'
 import { useRouter } from 'next/navigation'
-import Link from 'next/link' // ✅ Import du composant Link
+import Link from 'next/link'
 
 export default function DashboardPage() {
   const [user, setUser] = useState<any>(null)
@@ -40,19 +40,19 @@ export default function DashboardPage() {
   return (
     <div className="flex min-h-screen bg-gray-900 text-white">
       {/* Sidebar */}
-      <aside className="w-64 border-r border-gray-800 bg-gray-950 p-6">
+      <aside className="w-64 border-r border-gray-800 bg-gray-950 p-6 flex flex-col">
         <div className="mb-8 flex items-center gap-3">
           <div className="h-8 w-8 rounded-lg bg-indigo-600"></div>
           <span className="text-xl font-bold">DevHub Next</span>
         </div>
-        <nav className="space-y-2">
+        <nav className="space-y-2 flex-1">
           <Link href="/dashboard" className="block rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium">
             Dashboard
           </Link>
           <Link href="/projects" className="block rounded-lg px-4 py-2 text-sm text-gray-400 hover:bg-gray-800">
             Projets
           </Link>
-          <Link href="#" className="block rounded-lg px-4 py-2 text-sm text-gray-400 hover:bg-gray-800">
+          <Link href="/snippets" className="block rounded-lg px-4 py-2 text-sm text-gray-400 hover:bg-gray-800">
             Snippets
           </Link>
           <Link href="#" className="block rounded-lg px-4 py-2 text-sm text-gray-400 hover:bg-gray-800">
@@ -62,7 +62,7 @@ export default function DashboardPage() {
             Outils
           </Link>
         </nav>
-        <div className="mt-auto pt-8">
+        <div className="pt-8">
           <button
             onClick={handleLogout}
             className="w-full rounded-lg border border-gray-700 px-4 py-2 text-sm text-gray-400 hover:bg-gray-800"
