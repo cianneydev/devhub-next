@@ -3,109 +3,116 @@
 import { useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase'
 import { useRouter } from 'next/navigation'
-import Link from 'next/link'
 
-export default function DashboardPage() {
-  const [user, setUser] = useState<any>(null)
+export default function SnippetsPage() {
+  const [snippets, setSnippets] = useState<any[]>([])
+  const [name, setName] = useState('')
+  const [code, setCode] = useState('')
+  const [language, setLanguage] = useState('javascript')
   const [loading, setLoading] = useState(true)
   const router = useRouter()
   const supabase = createClient()
 
   useEffect(() => {
-    const getUser = async () => {
+    const getSnippets = async () => {
       const { data: { user } } = await supabase.auth.getUser()
       if (!user) {
         router.push('/login')
-      } else {
-        setUser(user)
+        return
       }
+
+      const { data, error } = await supabase
+        .from('snippets')
+        .select('*')
+        .order('created_at', { ascending: false })
+
+      if (data) setSnippets(data)
       setLoading(false)
     }
-    getUser()
-  }, [router, supabase.auth])
+    getSnippets()
+  }, [router, supabase])
 
-  const handleLogout = async () => {
-    await supabase.auth.signOut()
-    router.push('/login')
+  const handleAddSnippet = async (e: React.FormEvent) => {
+    e.preventDefault()
+    const { data: { user } } = await supabase.auth.getUser()
+    if (!user) return
+
+    const { data, error } = await supabase
+      .from('snippets')
+      .insert([{ name, code, language, user_id: user.id }])
+      .select()
+
+    if (data) {
+      setSnippets([data[0], ...snippets])
+      setName('')
+      setCode('')
+    }
   }
 
-  if (loading) {
-    return (
-      <div className="flex min-h-screen items-center justify-center bg-gray-900 text-white">
-        Chargement...
-      </div>
-    )
+  const handleDelete = async (id: string) => {
+    await supabase.from('snippets').delete().eq('id', id)
+    setSnippets(snippets.filter(s => s.id !== id))
   }
+
+  if (loading) return <div className="min-h-screen bg-gray-900 text-white flex items-center justify-center">Chargement...</div>
 
   return (
-    <div className="flex min-h-screen bg-gray-900 text-white">
-      {/* Sidebar */}
-      <aside className="w-64 border-r border-gray-800 bg-gray-950 p-6 flex flex-col">
-        <div className="mb-8 flex items-center gap-3">
-          <div className="h-8 w-8 rounded-lg bg-indigo-600"></div>
-          <span className="text-xl font-bold">DevHub Next</span>
-        </div>
-        <nav className="space-y-2 flex-1">
-          <Link href="/dashboard" className="block rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium">
-            Dashboard
-          </Link>
-          <Link href="/projects" className="block rounded-lg px-4 py-2 text-sm text-gray-400 hover:bg-gray-800">
-            Projets
-          </Link>
-          <Link href="/snippets" className="block rounded-lg px-4 py-2 text-sm text-gray-400 hover:bg-gray-800">
-            Snippets
-          </Link>
-          <Link href="#" className="block rounded-lg px-4 py-2 text-sm text-gray-400 hover:bg-gray-800">
-            Notes
-          </Link>
-          <Link href="#" className="block rounded-lg px-4 py-2 text-sm text-gray-400 hover:bg-gray-800">
-            Outils
-          </Link>
-        </nav>
-        <div className="pt-8">
-          <button
-            onClick={handleLogout}
-            className="w-full rounded-lg border border-gray-700 px-4 py-2 text-sm text-gray-400 hover:bg-gray-800"
-          >
-            Déconnexion
+    <div className="min-h-screen bg-gray-900 text-white p-8">
+      <div className="max-w-4xl mx-auto">
+        <h1 className="text-3xl font-bold mb-8">📝 Mes Snippets</h1>
+        
+        <form onSubmit={handleAddSnippet} className="mb-8 bg-gray-800 p-6 rounded-xl border border-gray-700">
+          <h2 className="text-xl font-semibold mb-4">Nouveau snippet</h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+            <input 
+              type="text" placeholder="Nom du snippet" value={name} onChange={(e) => setName(e.target.value)} required
+              className="bg-gray-900 border border-gray-700 rounded-lg px-4 py-2 text-white"
+            />
+            <select 
+              value={language} onChange={(e) => setLanguage(e.target.value)}
+              className="bg-gray-900 border border-gray-700 rounded-lg px-4 py-2 text-white"
+            >
+              <option value="javascript">JavaScript</option>
+              <option value="typescript">TypeScript</option>
+              <option value="python">Python</option>
+              <option value="html">HTML</option>
+              <option value="css">CSS</option>
+              <option value="bash">Bash</option>
+              <option value="sql">SQL</option>
+              <option value="json">JSON</option>
+            </select>
+          </div>
+          <textarea 
+            placeholder="Collez votre code ici..." value={code} onChange={(e) => setCode(e.target.value)} required rows={6}
+            className="w-full bg-gray-900 border border-gray-700 rounded-lg px-4 py-2 text-white font-mono text-sm mb-4"
+          />
+          <button type="submit" className="bg-indigo-600 hover:bg-indigo-700 px-6 py-2 rounded-lg font-semibold">
+            Ajouter le snippet
           </button>
-        </div>
-      </aside>
+        </form>
 
-      {/* Main Content */}
-      <main className="flex-1 p-8">
-        <div className="mb-8 flex items-center justify-between">
-          <div>
-            <h1 className="text-3xl font-bold">Bienvenue, {user?.email}</h1>
-            <p className="text-gray-400">Voici un aperçu de votre espace de travail.</p>
-          </div>
-          <div className="h-10 w-10 rounded-full bg-indigo-600 flex items-center justify-center font-bold">
-            {user?.email?.[0].toUpperCase()}
-          </div>
+        <div className="grid grid-cols-1 gap-4">
+          {snippets.map((snippet) => (
+            <div key={snippet.id} className="bg-gray-800 p-6 rounded-xl border border-gray-700">
+              <div className="flex justify-between items-start mb-4">
+                <div>
+                  <h3 className="text-lg font-bold">{snippet.name}</h3>
+                  <span className="text-xs bg-gray-700 px-2 py-1 rounded">{snippet.language}</span>
+                </div>
+                <button onClick={() => handleDelete(snippet.id)} className="text-red-400 hover:text-red-300 font-semibold">
+                  Supprimer
+                </button>
+              </div>
+              <pre className="bg-gray-950 p-4 rounded-lg overflow-x-auto text-sm">
+                <code>{snippet.code}</code>
+              </pre>
+            </div>
+          ))}
+          {snippets.length === 0 && (
+            <p className="text-gray-400 text-center py-8">Aucun snippet pour le moment. Créez-en un !</p>
+          )}
         </div>
-
-        {/* Stats Cards */}
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
-          <div className="rounded-xl border border-gray-800 bg-gray-950 p-6">
-            <h3 className="text-sm font-medium text-gray-400">Projets</h3>
-            <p className="mt-2 text-3xl font-bold">0</p>
-          </div>
-          <div className="rounded-xl border border-gray-800 bg-gray-950 p-6">
-            <h3 className="text-sm font-medium text-gray-400">Snippets</h3>
-            <p className="mt-2 text-3xl font-bold">0</p>
-          </div>
-          <div className="rounded-xl border border-gray-800 bg-gray-950 p-6">
-            <h3 className="text-sm font-medium text-gray-400">Notes</h3>
-            <p className="mt-2 text-3xl font-bold">0</p>
-          </div>
-        </div>
-
-        {/* Recent Activity */}
-        <div className="mt-8 rounded-xl border border-gray-800 bg-gray-950 p-6">
-          <h3 className="text-lg font-semibold">Activité récente</h3>
-          <p className="mt-2 text-sm text-gray-400">Aucune activité pour le moment.</p>
-        </div>
-      </main>
+      </div>
     </div>
   )
 }
