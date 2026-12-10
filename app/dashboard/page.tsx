@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase'
 import { useRouter } from 'next/navigation'
+import Link from 'next/link' // ✅ Import du composant Link
 
 export default function DashboardPage() {
   const [user, setUser] = useState<any>(null)
@@ -45,21 +46,21 @@ export default function DashboardPage() {
           <span className="text-xl font-bold">DevHub Next</span>
         </div>
         <nav className="space-y-2">
-          <a href="/dashboard" className="block rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium">
+          <Link href="/dashboard" className="block rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium">
             Dashboard
-          </a>
-          <a href="#" className="block rounded-lg px-4 py-2 text-sm text-gray-400 hover:bg-gray-800">
+          </Link>
+          <Link href="/projects" className="block rounded-lg px-4 py-2 text-sm text-gray-400 hover:bg-gray-800">
             Projets
-          </a>
-          <a href="#" className="block rounded-lg px-4 py-2 text-sm text-gray-400 hover:bg-gray-800">
+          </Link>
+          <Link href="#" className="block rounded-lg px-4 py-2 text-sm text-gray-400 hover:bg-gray-800">
             Snippets
-          </a>
-          <a href="#" className="block rounded-lg px-4 py-2 text-sm text-gray-400 hover:bg-gray-800">
+          </Link>
+          <Link href="#" className="block rounded-lg px-4 py-2 text-sm text-gray-400 hover:bg-gray-800">
             Notes
-          </a>
-          <a href="#" className="block rounded-lg px-4 py-2 text-sm text-gray-400 hover:bg-gray-800">
+          </Link>
+          <Link href="#" className="block rounded-lg px-4 py-2 text-sm text-gray-400 hover:bg-gray-800">
             Outils
-          </a>
+          </Link>
         </nav>
         <div className="mt-auto pt-8">
           <button
